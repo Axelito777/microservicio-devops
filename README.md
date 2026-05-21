@@ -311,7 +311,7 @@ microservicio-devops/
 
 ## Reflexiones Individuales
 
-### [Tu nombre aquí]
+### Axel Subiabre
 
 Durante el desarrollo de esta evaluación, el área que más
 aprendizaje me generó fue la seguridad. Antes de este proyecto
