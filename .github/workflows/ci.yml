@@ -66,13 +66,15 @@ jobs:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
 
-      - name: Escaneo de vulnerabilidades con Snyk
-        uses: snyk/actions/maven@master
+      - name: Instalar Snyk CLI
+        run: npm install -g snyk
+
+      - name: Autenticar Snyk
+        run: snyk auth ${{ secrets.SNYK_TOKEN }}
+
+      - name: Escanear dependencias
+        run: snyk test --severity-threshold=high
         continue-on-error: false
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
 
   # ── JOB 3: Build y push de imagen Docker ─────────────────────────────────
   build-docker:
