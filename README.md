@@ -338,7 +338,9 @@ incorporar estas prácticas desde el inicio, porque la seguridad
 no es algo que se agrega al final, sino que debe estar presente
 desde el primer commit.
 
-### [Nombre compañero/a]
+Matias Molina
 
-[Reflexión del compañero - redactar sin IA]
+Durante esta evaluación, el mayor aprendizaje fue sobre seguridad. Descubrí herramientas como Dependabot y Snyk, y entendí lo importante que es mantener las dependencias actualizadas para evitar vulnerabilidades.
+
+También comprendí el riesgo de exponer información sensible en el código y la importancia de usar variables de entorno y secretos. Esto cambió mi forma de desarrollar: ahora veo la seguridad como algo fundamental desde el inicio, no como un paso final.
 ```
