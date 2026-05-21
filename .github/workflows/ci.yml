@@ -72,8 +72,13 @@ jobs:
       - name: Autenticar Snyk
         run: snyk auth ${{ secrets.SNYK_TOKEN }}
 
+      - name: Resolver dependencias Maven
+        run: mvn dependency:resolve -q
+
       - name: Escanear dependencias
-        run: snyk test --severity-threshold=high
+        run: snyk test --maven-aggregate-project --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         continue-on-error: false
 
   # ── JOB 3: Build y push de imagen Docker ─────────────────────────────────
