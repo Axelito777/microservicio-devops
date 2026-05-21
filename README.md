@@ -154,3 +154,156 @@ Considero que una de las partes más importantes fue la simulación del trabajo 
 - Maven
 - Git / GitHub
 - GitHub Actions
+
+---
+
+## 🚀 EP2 — Pipeline CI/CD
+
+Esta sección documenta la implementación del pipeline completo para la Evaluación Parcial N°2, cubriendo contenedores, pruebas, seguridad, despliegue y orquestación.
+
+---
+
+### Diagrama del Pipeline
+
+```mermaid
+flowchart LR
+    A([Push / PR]) --> B
+
+    subgraph JOB1["① test"]
+        B[Checkout] --> C[Setup Java 17]
+        C --> D[Cache Maven]
+        D --> E[mvn test -Dspring.profiles.active=test]
+        E --> F[Upload surefire-reports]
+    end
+
+    subgraph JOB2["② security"]
+        G[Checkout] --> H[Snyk Maven Scan]
+        H --> I{Vulnerabilidades\ncríticas?}
+        I -- Sí --> X([❌ BLOQUEADO])
+        I -- No --> J([✅ OK])
+    end
+
+    subgraph JOB3["③ build-docker"]
+        K[Checkout] --> L[Docker Buildx]
+        L --> M[Login Docker Hub]
+        M --> N["Build & Push\n:latest + :SHA"]
+    end
+
+    subgraph JOB4["④ deploy  (solo main)"]
+        O[Checkout] --> P[Crear .env]
+        P --> Q[docker compose up -d]
+        Q --> R[curl health check]
+        R --> S[Log trazabilidad]
+        S --> T[docker compose down]
+    end
+
+    JOB1 --> JOB2 --> JOB3 --> JOB4
+```
+
+---
+
+### Tabla de Jobs
+
+| # | Job | Herramienta | Qué hace | Bloquea si… |
+|---|-----|-------------|----------|-------------|
+| 1 | **test** | JUnit 5 + Maven + H2 | Ejecuta todas las pruebas unitarias con base de datos en memoria | Algún test falla |
+| 2 | **security** | Snyk | Analiza dependencias Maven en busca de CVEs | Se detecta vulnerabilidad de severidad `high` o superior |
+| 3 | **build-docker** | Docker Buildx + Docker Hub | Construye la imagen multistage y la publica con tag `:latest` y `:<SHA>` | Falla el build o el push |
+| 4 | **deploy** | Docker Compose | Levanta la app + PostgreSQL en entorno simulado, verifica que responde y registra trazabilidad | El servicio no pasa el health check — solo se ejecuta en `main` |
+
+---
+
+### 🔍 Trazabilidad
+
+Cada commit que llega a `main` queda rastreado de extremo a extremo:
+
+| Etapa | Evidencia |
+|-------|-----------|
+| **Código** | `git commit` con mensaje Conventional Commits |
+| **Tests** | Artefacto `test-results` (surefire-reports) adjunto al workflow run |
+| **Seguridad** | Resultado del scan Snyk visible en la pestaña Actions |
+| **Imagen** | Tag `docker.io/<usuario>/ms-inventario:<SHA>` inamovible en Docker Hub |
+| **Despliegue** | Log impreso en el job `deploy` con SHA, rama, actor y timestamp UTC |
+
+Para rastrear cualquier versión en producción: buscar el SHA en Docker Hub y cruzarlo con el run de GitHub Actions del mismo SHA.
+
+---
+
+### 🔒 Seguridad
+
+#### Dependabot (`.github/dependabot.yml`)
+Revisa automáticamente cada lunes:
+- **Dependencias Maven** (`pom.xml`) — abre PRs para actualizar librerías con CVEs conocidos
+- **GitHub Actions** — mantiene los `uses:` en versiones no vulnerables
+
+#### Snyk (job `security` en ci.yml)
+- Requiere el secret `SNYK_TOKEN` (se obtiene en [snyk.io](https://app.snyk.io) → Account Settings → API Token)
+- Falla el pipeline si detecta vulnerabilidades de severidad `high` o `critical`
+- El flag `--severity-threshold=high` permite que pase con CVEs `low`/`medium`
+
+#### GitHub Secrets necesarios
+
+| Secret | Descripción |
+|--------|-------------|
+| `SNYK_TOKEN` | Token de la cuenta Snyk |
+| `DOCKERHUB_USERNAME` | Usuario de Docker Hub |
+| `DOCKERHUB_TOKEN` | Access Token de Docker Hub (no la contraseña) |
+| `DB_URL` | URL JDBC de la base de datos de producción |
+| `DB_USERNAME` | Usuario de la base de datos |
+| `DB_PASSWORD` | Contraseña de la base de datos |
+
+Configurar en: **Settings → Secrets and variables → Actions → New repository secret**
+
+---
+
+### 🐳 Correr localmente con Docker Compose
+
+**Pre-requisitos:** Docker Desktop o Docker Engine + Compose V2 instalados.
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Axelito777/microservicio-devops.git
+cd microservicio-devops
+
+# 2. Crear el archivo de variables de entorno
+cp .env.example .env
+# Editar .env con los valores deseados
+
+# 3. Levantar la app y la base de datos
+docker compose up -d
+
+# 4. Verificar que está corriendo
+curl http://localhost:8083/api/inventario/productos
+
+# 5. Ver logs en tiempo real
+docker compose logs -f app
+
+# 6. Apagar el entorno
+docker compose down
+```
+
+> La base de datos persiste en el volumen `postgres_data`. Para borrarla junto con los contenedores usar `docker compose down -v`.
+
+---
+
+### 📁 Estructura de archivos EP2
+
+```
+microservicio-devops/
+├── Dockerfile                          # Imagen multistage (IE1)
+├── docker-compose.yml                  # Orquestación app + postgres (IE5)
+├── .env.example                        # Variables de entorno de ejemplo
+├── .github/
+│   ├── dependabot.yml                  # Actualizaciones automáticas (IE3)
+│   └── workflows/
+│       └── ci.yml                      # Pipeline 4 jobs (IE1+IE2+IE3+IE4)
+├── src/
+│   ├── main/resources/
+│   │   ├── application.properties      # Usa variables de entorno (IE3)
+│   │   └── application-test.properties # H2 en memoria para tests (IE2)
+│   └── test/java/.../
+│       ├── MsInventarioApplicationTests.java
+│       ├── service/ProductoServiceTest.java    # 5 tests unitarios (IE2)
+│       └── controller/ProductoControllerTest.java # 5 tests MockMvc (IE2)
+└── pom.xml                             # + dependencia H2 scope test
+```
