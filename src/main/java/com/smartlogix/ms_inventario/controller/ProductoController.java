@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/inventario")
@@ -48,6 +49,11 @@ public class ProductoController {
     @GetMapping("/productos/bajo-stock")
     public ResponseEntity<List<ProductoResponse>> bajoStock() {
         return ResponseEntity.ok(productoService.bajoStock());
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(RuntimeException ex) {
+        return ResponseEntity.status(404).body(Map.of("error", ex.getMessage()));
     }
 
 }

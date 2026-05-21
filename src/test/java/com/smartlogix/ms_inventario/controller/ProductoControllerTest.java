@@ -84,12 +84,13 @@ class ProductoControllerTest {
     }
 
     @Test
-    void obtener_lanzaExcepcionCuandoNoExisteProducto() throws Exception {
+    void obtener_retorna404CuandoProductoNoExiste() throws Exception {
         when(productoService.obtener("no-existe"))
                 .thenThrow(new RuntimeException("Producto no encontrado"));
 
         mockMvc.perform(get("/api/inventario/productos/no-existe"))
-                .andExpect(status().is5xxServerError());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Producto no encontrado"));
     }
 
     @Test
