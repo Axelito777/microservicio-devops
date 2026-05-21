@@ -12,6 +12,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/inventario")
 @RequiredArgsConstructor
+//validaciones
 public class ProductoController {
 
     private final ProductoService productoService;
