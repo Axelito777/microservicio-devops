@@ -306,4 +306,39 @@ microservicio-devops/
 │       ├── service/ProductoServiceTest.java    # 5 tests unitarios (IE2)
 │       └── controller/ProductoControllerTest.java # 5 tests MockMvc (IE2)
 └── pom.xml                             # + dependencia H2 scope test
+
+---
+
+## Reflexiones Individuales
+
+### [Tu nombre aquí]
+
+Durante el desarrollo de esta evaluación, el área que más
+aprendizaje me generó fue la seguridad. Antes de este proyecto
+nunca había utilizado herramientas como Dependabot o Snyk, y
+desconocía completamente que existían bots capaces de analizar
+automáticamente las dependencias de un proyecto en busca de
+vulnerabilidades conocidas.
+
+Lo que más me impactó fue darme cuenta de que en proyectos
+anteriores estuve expuesto a posibles ataques sin saberlo,
+simplemente por tener dependencias desactualizadas o por dejar
+credenciales directamente en el código. Nunca dimensioné que
+una librería desactualizada podía ser una puerta de entrada
+para un atacante.
+
+También aprendí la importancia de proteger información sensible
+mediante variables de entorno y GitHub Secrets, algo que parece
+simple pero que marca una gran diferencia en la seguridad real
+de una aplicación.
+
+Este aprendizaje me cambia la forma en que voy a escribir código
+de ahora en adelante. En todos mis futuros proyectos voy a
+incorporar estas prácticas desde el inicio, porque la seguridad
+no es algo que se agrega al final, sino que debe estar presente
+desde el primer commit.
+
+### [Nombre compañero/a]
+
+[Reflexión del compañero - redactar sin IA]
 ```
